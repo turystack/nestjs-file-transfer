@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  # Called by publish.yml, so nothing reaches npm without this passing.
+  workflow_call:
+
+jobs:
+  verify:
+    name: Verify
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: data_transfer_e2e
+          POSTGRES_PASSWORD: turystack
+          POSTGRES_USER: turystack
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U turystack"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Install Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'pnpm'
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Biome
+        run: pnpm check
+
+      - name: Unit Tests
+        run: pnpm test:cov
+
+      - name: Build
+        run: pnpm build
+
+      # Reference worker (example/): its typecheck and end-to-end tests, AWS
+      # faked, first on tables in memory and then on the Postgres service. Its @turystack libs come
+      # from npm; this lib is `link:..`, read from the dist the Build step wrote.
+      - name: Reference Worker Install
+        run: pnpm install --dir example --ignore-workspace
+
+      - name: Reference Worker Typecheck
+        run: pnpm --dir example typecheck
+
+      - name: Reference Worker E2E Tests
+        run: pnpm --dir example test:e2e
+
+      - name: Reference Worker E2E Tests on Postgres
+        run: pnpm --dir example test:e2e:pg
+        env:
+          E2E_DATABASE_URL: postgres://turystack:turystack@localhost:5432/data_transfer_e2e

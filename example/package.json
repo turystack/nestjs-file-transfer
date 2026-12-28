@@ -1,0 +1,25 @@
+{
+	"name": "@acme/data-transfer-worker",
+	"description": "Reference worker for @turystack/nestjs-file-transfer: the Data Transfer domain with one resource (contact), its import and export handlers on SQS → Lambda, and an end-to-end test that needs no AWS.",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"typecheck": "../node_modules/.bin/tsc -p tsconfig.json",
+		"check": "../node_modules/.bin/biome check apps domains packages test vitest.config.ts package.json tsconfig.json biome.json",
+		"test:e2e": "../node_modules/.bin/vitest run test/import-requested.test.ts test/export-requested.test.ts test/requeue-stalled-jobs.test.ts test/postgres-schema.test.ts",
+		"test:e2e:pg": "node -e \"process.env.E2E_DATABASE_URL || (console.error('E2E_DATABASE_URL is not set — see the README'), process.exit(1))\" && ../node_modules/.bin/vitest run test/import-requested.test.ts test/export-requested.test.ts test/requeue-stalled-jobs.test.ts test/postgres-schema.test.ts"
+	},
+	"dependencies": {
+		"@turystack/entity": "^1.0.1",
+		"@turystack/exceptions": "^1.1.0",
+		"@turystack/fields": "^0.2.0",
+		"@turystack/nestjs-config": "^1.1.0",
+		"@turystack/nestjs-context": "^1.2.0",
+		"@turystack/nestjs-database": "^4.2.0",
+		"@turystack/nestjs-events": "^3.0.0",
+		"@turystack/nestjs-file-transfer": "link:..",
+		"@turystack/nestjs-storage": "^1.1.0",
+		"drizzle-orm": "^0.44.0",
+		"pg": "^8.0.0"
+	}
+}

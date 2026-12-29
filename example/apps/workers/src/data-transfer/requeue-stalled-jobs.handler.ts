@@ -12,7 +12,12 @@ import { workersInfra } from '../workers.infra.js'
 /** The cadence is the scheduler's (`BGH-6`): the code only sweeps once. */
 @Handler(
 	'schedule',
-	{},
+	{
+		deduplication: {
+			disabled:
+				'the sweep claims each stalled job before requesting it: a repeated run finds none',
+		},
+	},
 	{
 		trigger: {
 			schedule: 'rate(5 minutes)',

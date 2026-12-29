@@ -18,6 +18,10 @@ import { workersInfra } from '../workers.infra.js'
 @Handler(
 	'eventbridge-sqs',
 	{
+		deduplication: {
+			disabled:
+				'the job keeps the state of its upload and a finished job runs nothing: a repeated delivery writes the same file',
+		},
 		event: DataTransferExportRequested,
 	},
 	{

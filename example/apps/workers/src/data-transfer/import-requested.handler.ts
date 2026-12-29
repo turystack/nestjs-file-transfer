@@ -14,6 +14,10 @@ import { workersInfra } from '../workers.infra.js'
 @Handler(
 	'eventbridge-sqs',
 	{
+		deduplication: {
+			disabled:
+				'every row is keyed by job and row number, and a finished job runs nothing: a repeated delivery lands the same rows',
+		},
 		event: DataTransferImportRequested,
 	},
 	{

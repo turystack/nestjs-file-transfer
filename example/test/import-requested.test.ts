@@ -4,6 +4,7 @@ import { DataTransferImportRequested } from '@acme/events'
 import { generateId } from '@turystack/fields/id'
 import { afterEach, describe, expect, it } from 'vitest'
 
+import { overlapReads } from './support/overlap.js'
 import {
 	payloadOf,
 	requestOf,
@@ -416,6 +417,9 @@ describe('import_requested', () => {
 		await worker.lambda(sqsEventOf(request), {})
 
 		const continuation = worker.events()[0]!
+
+		overlapReads(worker.tables.data_transfer_job, 2)
+
 		const answers = await Promise.all([
 			worker.lambda(sqsEventOf(continuation), {}),
 			worker.lambda(sqsEventOf(continuation, 3), {}),
